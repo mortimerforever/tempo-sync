@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ============================================================
+     PRIMARY SEO
+     TODO before deploying: update the 5 URLs below to your actual domain
+     (canonical, og:url, og:image, twitter:image, and "url" inside the JSON-LD block)
+     ============================================================ -->
+<title>Tempo Sync — BPM, Delay & Reverb Calculator for Music Producers</title>
+<meta name="description" content="Free BPM & tempo calculator for music producers. Get delay times, reverb pre-delay and decay, stereo width (Haas effect), plus live audio previews. Works in any browser, no signup.">
+<meta name="keywords" content="BPM calculator, tempo calculator, delay time calculator, reverb calculator, tap tempo, note to ms, music production, DAW tools, Haas effect, stereo width, reverb pre-delay, RT60, 1/8 dotted delay, producer tools">
+<meta name="author" content="Tempo Sync">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0a0014">
+<link rel="canonical" href="https://github.com/mortimerforever/tempo-sync">
+
+<!-- Open Graph / Facebook / LinkedIn -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tempo Sync">
+<meta property="og:url" content="https://github.com/mortimerforever/tempo-sync">
+<meta property="og:title" content="Tempo Sync — BPM, Delay & Reverb Calculator">
+<meta property="og:description" content="Free BPM & tempo calculator with tap tempo, delay & reverb timing, stereo width, and real-time audio previews. Built for music producers.">
+<meta property="og:image" content="https://github.com/mortimerforever/tempo-sync/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tempo Sync — BPM, Delay & Reverb Calculator">
+<meta name="twitter:description" content="Free tempo calculator with tap tempo, delay & reverb timing, stereo width, and real-time audio previews.">
+<meta name="twitter:image" content="https://github.com/mortimerforever/tempo-sync/og-image.png">
+
+<!-- Favicon — inline SVG keeps the site single-file -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='14' fill='%230a0014'/><path d='M 20 22 L 80 22 L 80 42 L 60 42 L 60 82 L 40 82 L 40 42 L 20 42 Z' fill='%2300f5ff'/></svg>">
+
+<!-- Structured data (schema.org) so Google can render a rich result -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Tempo Sync",
+  "url": "https://github.com/mortimerforever/tempo-sync",
+  "description": "Free BPM and tempo calculator for music producers with tap tempo, delay, reverb, stereo width, and real-time audio previews.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any modern browser",
+  "browserRequirements": "Requires JavaScript and Web Audio API",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "featureList": [
+    "BPM calculator with tap tempo",
+    "Note values in milliseconds and Hz",
+    "Delay timing recommendations",
+    "Reverb pre-delay and decay calculations",
+    "Stereo width / Haas effect visualization",
+    "Frequency-distance (sound stage) visualization",
+    "Real-time audio preview",
+    "Time signature support (3/4, 4/4, 5/4, 6/8, 7/8)",
+    "Built-in metronome"
+  ]
+}
+</script>
+
+<!-- Minimal fallback for crawlers or browsers without JavaScript -->
+<noscript>
+  <style>.noscript-box{padding:2rem;font-family:sans-serif;color:#fff;background:#0a0014;max-width:640px;margin:2rem auto;border:1px solid #ff006e}</style>
+  <div class="noscript-box">
+    <h1>Tempo Sync — BPM, Delay &amp; Reverb Calculator</h1>
+    <p>This tool requires JavaScript and the Web Audio API. Please enable JavaScript or use a modern browser (Chrome, Firefox, Safari, Edge).</p>
+  </div>
+</noscript>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0014;
+    --bg-deep: #05000d;
+    --pink: #ff006e;
+    --cyan: #00f5ff;
+    --purple: #b400ff;
+    --yellow: #ffea00;
+    --text: #e0d8ff;
+    --text-dim: #8878b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 0, 110, 0.25), transparent 70%),
+      linear-gradient(transparent 0%, var(--bg) 70%),
+      linear-gradient(rgba(180, 0, 255, 0.4) 1px, transparent 1px) 0 0 / 50px 50px,
+      linear-gradient(90deg, rgba(180, 0, 255, 0.4) 1px, transparent 1px) 0 0 / 50px 50px;
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
+    pointer-events: none;
+    z-index: 100;
+    mix-blend-mode: multiply;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; position: relative; z-index: 1; }
+  header { text-align: center; margin-bottom: 3rem; padding-top: 2rem; }
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    letter-spacing: 0.1em;
+    color: var(--cyan);
+    text-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan), 0 0 40px var(--pink), 3px 3px 0 var(--pink), -3px -3px 0 var(--purple);
+    margin-bottom: 0.6rem;
+  }
+  .subtitle { font-size: 0.9rem; color: var(--text-dim); letter-spacing: 0.35em; text-transform: uppercase; }
+  .bpm-section { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; margin-bottom: 3rem; }
+  .bpm-display {
+    background: var(--bg-deep);
+    border: 2px solid var(--pink);
+    border-radius: 4px;
+    padding: 1.25rem 3rem;
+    box-shadow: 0 0 20px rgba(255, 0, 110, 0.5), inset 0 0 20px rgba(255, 0, 110, 0.1);
+    min-width: 320px;
+  }
+  .bpm-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.35em;
+    color: var(--pink);
+    text-align: center;
+    margin-bottom: 0.25rem;
+    text-shadow: 0 0 8px rgba(255, 0, 110, 0.6);
+  }
+  #bpm-input {
+    background: transparent; border: none;
+    color: var(--cyan);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900; font-size: 4rem;
+    text-align: center; width: 100%;
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
+    outline: none;
+  }
+  #bpm-input:focus { color: var(--yellow); text-shadow: 0 0 10px var(--yellow), 0 0 20px var(--yellow); }
+  #bpm-input::-webkit-outer-spin-button, #bpm-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #bpm-input { -moz-appearance: textfield; }
+
+  .ts-selector { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+  .ts-label {
+    font-family: 'Orbitron', sans-serif; font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.25em; color: var(--text-dim); text-transform: uppercase;
+  }
+  .ts-options { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .ts-btn {
+    background: transparent;
+    border: 1px solid rgba(180, 0, 255, 0.5);
+    color: var(--text-dim);
+    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.8rem;
+    padding: 0.4rem 0.8rem; cursor: pointer; transition: all 0.15s; letter-spacing: 0.1em;
+  }
+  .ts-btn:hover { border-color: var(--purple); color: var(--purple); }
+  .ts-btn.active { background: var(--purple); color: var(--bg); border-color: var(--purple); box-shadow: 0 0 15px var(--purple); }
+
+  .controls { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    background: transparent;
+    border: 2px solid var(--purple);
+    color: var(--purple);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700; font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    padding: 0.8rem 1.5rem;
+    cursor: pointer; text-transform: uppercase; transition: all 0.15s;
+  }
+  .btn:hover { background: var(--purple); color: var(--bg); box-shadow: 0 0 20px var(--purple); }
+  .btn-tap { border-color: var(--pink); color: var(--pink); font-size: 1.05rem; padding: 1rem 2.5rem; text-shadow: 0 0 8px rgba(255, 0, 110, 0.6); }
+  .btn-tap:hover { background: var(--pink); color: var(--bg); box-shadow: 0 0 30px var(--pink); text-shadow: none; }
+  .btn-tap.active { background: var(--pink); color: var(--bg); box-shadow: 0 0 40px var(--pink); transform: scale(0.95); text-shadow: none; }
+
+  .tap-info { font-size: 0.8rem; color: var(--text-dim); text-align: center; letter-spacing: 0.1em; }
+  .tap-info .key {
+    color: var(--pink); border: 1px solid var(--pink);
+    padding: 0.1em 0.5em; border-radius: 2px;
+    font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 700;
+  }
+
+  .metronome-section {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 1rem; padding: 1.25rem 2rem;
+    border: 1px solid var(--cyan); border-radius: 4px;
+    background: rgba(10, 0, 20, 0.5);
+    box-shadow: 0 0 15px rgba(0, 245, 255, 0.2);
+    min-width: 280px;
+  }
+  .btn-metro { border-color: var(--cyan); color: var(--cyan); text-shadow: 0 0 8px rgba(0, 245, 255, 0.6); min-width: 200px; }
+  .btn-metro:hover { background: var(--cyan); color: var(--bg); box-shadow: 0 0 30px var(--cyan); text-shadow: none; }
+  .btn-metro.playing { background: var(--cyan); color: var(--bg); box-shadow: 0 0 25px var(--cyan); text-shadow: none; border-color: var(--cyan); }
+
+  .pulse-dots { display: flex; gap: 14px; justify-content: center; align-items: center; min-height: 24px; flex-wrap: wrap; max-width: 100%; }
+  .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: rgba(180, 0, 255, 0.15);
+    border: 1px solid rgba(180, 0, 255, 0.4);
+    transition: all 0.08s ease; flex-shrink: 0;
+  }
+  .dot.beat-one { background: rgba(255, 0, 110, 0.15); border-color: rgba(255, 0, 110, 0.5); }
+  .dot.pulse { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 18px var(--cyan); transform: scale(1.5); }
+  .dot.beat-one.pulse { background: var(--pink); border-color: var(--pink); box-shadow: 0 0 22px var(--pink); transform: scale(1.7); }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700; font-size: 1.2rem;
+    color: var(--cyan);
+    letter-spacing: 0.25em; text-transform: uppercase;
+    margin-bottom: 1.25rem; padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(0, 245, 255, 0.3);
+    text-shadow: 0 0 10px var(--cyan);
+  }
+
+  .table-wrapper {
+    background: rgba(10, 0, 20, 0.75);
+    border: 1px solid var(--purple); border-radius: 4px;
+    padding: 0.5rem 1rem; margin-bottom: 3rem;
+    overflow-x: auto;
+    box-shadow: 0 0 15px rgba(180, 0, 255, 0.25);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { padding: 0.75rem 1rem; text-align: left; white-space: nowrap; }
+  th { font-family: 'Orbitron', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; color: var(--pink); text-transform: uppercase; border-bottom: 1px solid var(--pink); }
+  td { border-bottom: 1px solid rgba(180, 0, 255, 0.15); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(180, 0, 255, 0.07); }
+  .note-name { color: var(--yellow); font-weight: bold; text-shadow: 0 0 5px rgba(255, 234, 0, 0.4); }
+  .val { cursor: pointer; transition: all 0.15s; color: var(--text); }
+  .val:hover { color: var(--cyan); text-shadow: 0 0 8px var(--cyan); }
+  .val.copied { color: var(--yellow); text-shadow: 0 0 10px var(--yellow); }
+  .val .hz { color: var(--text-dim); font-size: 0.85em; margin-left: 0.4em; }
+
+  .recs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+  .rec-card {
+    background: rgba(10, 0, 20, 0.8);
+    border: 1px solid var(--cyan); border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 0 15px rgba(0, 245, 255, 0.2);
+  }
+  .rec-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--pink); font-size: 0.95rem; font-weight: 700;
+    letter-spacing: 0.2em; margin-bottom: 1rem; text-transform: uppercase;
+    text-shadow: 0 0 8px rgba(255, 0, 110, 0.5);
+  }
+  .rec-item {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 1rem; padding: 0.6rem 0;
+    border-bottom: 1px dashed rgba(180, 0, 255, 0.25);
+    font-size: 0.9rem;
+  }
+  .rec-item:last-child { border-bottom: none; }
+  .rec-label { color: var(--text); font-weight: bold; }
+  .rec-note { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.15rem; font-style: italic; letter-spacing: 0.05em; }
+  .rec-value { color: var(--cyan); cursor: pointer; text-shadow: 0 0 5px rgba(0, 245, 255, 0.5); font-weight: bold; white-space: nowrap; }
+  .rec-value:hover { color: var(--yellow); text-shadow: 0 0 10px var(--yellow); }
+  .rec-value.copied { color: var(--yellow); text-shadow: 0 0 10px var(--yellow); }
+
+  .stereo-card {
+    background: rgba(10, 0, 20, 0.8);
+    border: 1px solid var(--yellow); border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 0 15px rgba(255, 234, 0, 0.2);
+    margin-bottom: 3rem;
+  }
+  .stereo-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--yellow); font-size: 0.95rem; font-weight: 700;
+    letter-spacing: 0.2em; margin-bottom: 0.5rem; text-transform: uppercase;
+    text-shadow: 0 0 8px rgba(255, 234, 0, 0.5);
+  }
+  .stereo-card .sub { color: var(--text-dim); font-size: 0.8rem; margin-bottom: 1rem; font-style: italic; }
+  .stereo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+  .stereo-item {
+    padding: 0.75rem;
+    border: 1px dashed rgba(255, 234, 0, 0.3);
+    border-radius: 4px; cursor: pointer; transition: all 0.15s;
+  }
+  .stereo-item:hover { background: rgba(255, 234, 0, 0.05); border-color: var(--yellow); border-style: solid; }
+  .stereo-item.copied { background: rgba(255, 234, 0, 0.15); border-color: var(--yellow); border-style: solid; }
+  .stereo-ms { color: var(--yellow); font-size: 1.3rem; font-weight: bold; font-family: 'Orbitron', sans-serif; text-shadow: 0 0 5px rgba(255, 234, 0, 0.5); }
+  .stereo-name { color: var(--text); font-size: 0.85rem; font-weight: bold; margin-top: 0.15rem; }
+  .stereo-desc { color: var(--text-dim); font-size: 0.72rem; margin-top: 0.2rem; font-style: italic; }
+
+  /* Visualizations */
+  .viz-card {
+    background: rgba(10, 0, 20, 0.85);
+    border: 1px solid var(--purple);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0 15px rgba(180, 0, 255, 0.25);
+  }
+  .viz-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--pink); font-size: 0.95rem; font-weight: 700;
+    letter-spacing: 0.2em; margin-bottom: 0.5rem; text-transform: uppercase;
+    text-shadow: 0 0 8px rgba(255, 0, 110, 0.5);
+  }
+  .viz-hint { color: var(--text-dim); font-size: 0.8rem; margin-bottom: 1rem; font-style: italic; line-height: 1.5; }
+  .viz-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+  .viz-controls-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem; font-weight: 700;
+    color: var(--text-dim); letter-spacing: 0.15em;
+    text-transform: uppercase; margin-right: 0.25rem;
+  }
+  .viz-chip {
+    background: transparent;
+    border: 1px solid rgba(0, 245, 255, 0.4);
+    color: var(--text-dim);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700; font-size: 0.72rem;
+    padding: 0.3rem 0.65rem; cursor: pointer;
+    transition: all 0.15s; letter-spacing: 0.08em; border-radius: 2px;
+  }
+  .viz-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+  .viz-chip.active { background: var(--cyan); color: var(--bg); border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 245, 255, 0.6); }
+  .viz-preview-btn {
+    background: var(--cyan);
+    border: 2px solid var(--cyan);
+    color: var(--bg);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900; font-size: 0.78rem;
+    padding: 0.45rem 1.1rem; cursor: pointer;
+    letter-spacing: 0.2em; transition: all 0.15s;
+    margin-left: auto;
+    box-shadow: 0 0 12px rgba(0, 245, 255, 0.5);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .viz-preview-btn:hover { background: var(--yellow); border-color: var(--yellow); color: var(--bg); box-shadow: 0 0 20px var(--yellow); }
+  .viz-preview-btn:active { transform: scale(0.95); }
+  .viz-preview-btn.playing {
+    background: var(--yellow); border-color: var(--yellow);
+    animation: preview-pulse 0.6s ease-in-out infinite;
+  }
+  @keyframes preview-pulse {
+    0%, 100% { box-shadow: 0 0 12px var(--yellow); }
+    50%      { box-shadow: 0 0 25px var(--yellow), 0 0 40px rgba(255, 234, 0, 0.5); }
+  }
+  .viz-wrapper {
+    background: rgba(5, 0, 10, 0.6);
+    border: 1px solid rgba(180, 0, 255, 0.2);
+    border-radius: 4px; padding: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .viz-wrapper svg { width: 100%; height: auto; display: block; }
+  .viz-caption {
+    color: var(--text); font-size: 0.85rem;
+    letter-spacing: 0.03em; text-align: center;
+    padding: 0.6rem 0.8rem;
+    background: rgba(10, 0, 20, 0.5);
+    border-radius: 2px; line-height: 1.5;
+  }
+  .acc-cyan { color: var(--cyan); font-weight: bold; text-shadow: 0 0 5px rgba(0, 245, 255, 0.5); }
+  .acc-pink { color: var(--pink); font-weight: bold; text-shadow: 0 0 5px rgba(255, 0, 110, 0.5); }
+  .acc-yellow { color: var(--yellow); font-weight: bold; text-shadow: 0 0 5px rgba(255, 234, 0, 0.5); }
+
+  .haas-slider-wrap {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1rem; flex-wrap: wrap;
+  }
+  .haas-slider-wrap label {
+    font-family: 'Orbitron', sans-serif; font-size: 0.72rem;
+    color: var(--text-dim); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  input[type=range].haas-slider {
+    flex: 1; min-width: 180px; height: 6px;
+    background: linear-gradient(90deg, rgba(255, 0, 110, 0.4), rgba(180, 0, 255, 0.3), rgba(0, 245, 255, 0.4));
+    -webkit-appearance: none; appearance: none;
+    border-radius: 3px; outline: none; cursor: pointer;
+  }
+  input[type=range].haas-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--cyan); border: 2px solid var(--cyan);
+    cursor: pointer; box-shadow: 0 0 15px var(--cyan);
+  }
+  input[type=range].haas-slider::-moz-range-thumb {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--cyan); border: 2px solid var(--cyan);
+    cursor: pointer; box-shadow: 0 0 15px var(--cyan);
+  }
+  .haas-value {
+    color: var(--cyan); font-family: 'Orbitron', sans-serif;
+    font-weight: 700; font-size: 1rem;
+    min-width: 80px; text-align: right;
+    text-shadow: 0 0 5px var(--cyan);
+  }
+
+  footer { text-align: center; margin-top: 3rem; color: var(--text-dim); font-size: 0.7rem; letter-spacing: 0.3em; }
+  footer .star { color: var(--pink); }
+
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--bg-deep);
+    border: 2px solid var(--yellow); color: var(--yellow);
+    padding: 0.8rem 1.5rem;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700; font-size: 0.85rem; letter-spacing: 0.2em;
+    box-shadow: 0 0 20px var(--yellow);
+    z-index: 1000; transition: transform 0.3s ease;
+    text-shadow: 0 0 5px var(--yellow);
+    white-space: nowrap; max-width: 90vw;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 2.5rem; }
+    #bpm-input { font-size: 3rem; }
+    .bpm-display { min-width: 260px; padding: 1rem 2rem; }
+    th, td { padding: 0.5rem; font-size: 0.85rem; }
+    .section-title { font-size: 1rem; }
+    .stereo-ms { font-size: 1.1rem; }
+    .viz-card { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>TEMPO SYNC</h1>
+    <p class="subtitle">BPM · Delay · Reverb · Stereo</p>
+  </header>
+
+  <div class="bpm-section">
+    <div class="bpm-display">
+      <div class="bpm-label">BEATS PER MINUTE</div>
+      <input type="number" id="bpm-input" value="120" min="1" max="999" step="0.1">
+    </div>
+
+    <div class="ts-selector">
+      <span class="ts-label">Time Sig</span>
+      <div class="ts-options" id="ts-options"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-tap" id="tap-btn">◈ TAP TEMPO</button>
+      <button class="btn" id="reset-btn">RESET</button>
+      <button class="btn" id="share-btn">SHARE</button>
+    </div>
+
+    <div class="tap-info">Press <span class="key">SPACE</span> or tap the button to the beat</div>
+
+    <div class="metronome-section">
+      <button class="btn btn-metro" id="metro-btn">▶ PLAY METRONOME</button>
+      <div class="pulse-dots" id="pulse-dots"></div>
+    </div>
+  </div>
+
+  <h2 class="section-title">▸ Note Values</h2>
+  <div class="table-wrapper">
+    <table id="note-table">
+      <thead>
+        <tr>
+          <th>Note</th><th>Straight</th><th>Dotted (×1.5)</th><th>Triplet (×⅔)</th>
+        </tr>
+      </thead>
+      <tbody id="note-tbody"></tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">▸ Recommendations</h2>
+  <div class="recs-grid">
+    <div class="rec-card"><h3>◈ Delay</h3><div id="delay-recs"></div></div>
+    <div class="rec-card"><h3>◈ Reverb Pre-Delay</h3><div id="predelay-recs"></div></div>
+    <div class="rec-card"><h3>◈ Reverb Decay</h3><div id="decay-recs"></div></div>
+  </div>
+
+  <h2 class="section-title">▸ Stereo Width — Haas Effect</h2>
+  <div class="stereo-card">
+    <h3>◈ L/R channel offset</h3>
+    <p class="sub">Psychoacoustic — not tempo-dependent. Delay one channel by these amounts to widen stereo</p>
+    <div class="stereo-grid" id="stereo-grid"></div>
+  </div>
+
+  <h2 class="section-title">▸ Visualizations — Learning Mode</h2>
+
+  <!-- Delay Timeline -->
+  <div class="viz-card">
+    <h3>◈ Delay Timeline</h3>
+    <p class="viz-hint">
+      Pink dot = the source hit. Cyan dots = echoes repeating every N ms.
+      Watch where they land against the beat grid — some on-beat, some between.
+      That's what makes a delay feel rhythmic versus chaotic.
+    </p>
+    <div class="viz-controls">
+      <span class="viz-controls-label">Delay type:</span>
+      <div id="delay-type-picker" style="display:flex; gap:0.4rem; flex-wrap:wrap;"></div>
+      <button class="viz-preview-btn" id="preview-delay-btn">♪ PREVIEW</button>
+    </div>
+    <div class="viz-wrapper">
+      <svg id="delay-viz" viewBox="0 0 680 140" role="img" aria-label="Delay timeline visualization"></svg>
+    </div>
+    <p class="viz-caption" id="delay-caption"></p>
+  </div>
+
+  <!-- Reverb Envelope -->
+  <div class="viz-card">
+    <h3>◈ Reverb Envelope</h3>
+    <p class="viz-hint">
+      How a reverb unfolds over time: the <span class="acc-pink">direct sound</span>,
+      then a silent <span class="acc-yellow">pre-delay</span> (so the transient stays clear),
+      then <span class="acc-cyan">early reflections</span> — first bounces off surfaces,
+      and finally the <span class="acc-cyan">decay tail</span>. Tweak params and watch the shape shift.
+    </p>
+    <div class="viz-controls">
+      <span class="viz-controls-label">Pre-delay:</span>
+      <div id="predelay-picker" style="display:flex; gap:0.4rem; flex-wrap:wrap;"></div>
+    </div>
+    <div class="viz-controls">
+      <span class="viz-controls-label">Decay:</span>
+      <div id="decay-picker" style="display:flex; gap:0.4rem; flex-wrap:wrap;"></div>
+      <button class="viz-preview-btn" id="preview-reverb-btn">♪ PREVIEW</button>
+    </div>
+    <div class="viz-wrapper">
+      <svg id="reverb-viz" viewBox="0 0 680 200" role="img" aria-label="Reverb envelope visualization"></svg>
+    </div>
+    <p class="viz-caption" id="reverb-caption"></p>
+  </div>
+
+  <!-- Sound Stage — Depth & Frequency -->
+  <div class="viz-card">
+    <h3>◈ Sound Stage — Depth & Frequency</h3>
+    <p class="viz-hint">
+      How you perceive <span class="acc-cyan">distance</span> in a mix — the further a sound is,
+      the more its <span class="acc-pink">high frequencies</span> get absorbed by air along the way.
+      A near source sounds bright and detailed; a far source sounds muffled and dull.
+      Drag the slider to move the source deeper onto the stage and watch the low-pass filter
+      shift. Hit <span class="acc-yellow">PREVIEW</span> to hear a tone at that distance.
+    </p>
+    <div class="haas-slider-wrap">
+      <label>Distance:</label>
+      <input type="range" id="room-distance" class="haas-slider" min="0" max="100" step="1" value="30">
+      <span class="haas-value" id="room-distance-value">30%</span>
+      <button class="viz-preview-btn" id="preview-room-btn">♪ PLAY TONE</button>
+    </div>
+    <div class="viz-wrapper">
+      <svg id="room-viz" viewBox="0 0 680 340" role="img" aria-label="Sound stage depth and frequency"></svg>
+    </div>
+    <p class="viz-caption" id="room-caption"></p>
+  </div>
+
+  <!-- Stereo / Haas -->
+  <div class="viz-card">
+    <h3>◈ Stereo Image — 3D Space</h3>
+    <p class="viz-hint">
+      When sound reaches one ear earlier than the other, the brain places the source on that side.
+      This is the <span class="acc-cyan">Haas effect</span> — the foundation of stereo width.
+      Drag the slider and watch the <span class="acc-cyan">perceived source</span> move.
+      Past about 30 ms the brain stops hearing it as position and starts hearing it as a separate echo.
+    </p>
+    <div class="haas-slider-wrap">
+      <label>Source position:</label>
+      <input type="range" id="haas-slider" class="haas-slider" min="-32" max="32" step="0.5" value="0">
+      <span class="haas-value" id="haas-value">0 ms</span>
+      <button class="viz-preview-btn" id="preview-stereo-btn">♪ PREVIEW</button>
+    </div>
+    <div class="viz-wrapper">
+      <svg id="stereo-viz" viewBox="0 0 680 280" role="img" aria-label="Stereo field top-down view"></svg>
+    </div>
+    <p class="viz-caption" id="stereo-caption"></p>
+  </div>
+
+  <footer>EST<span class="star"> ★ </span>1984<span class="star"> ★ </span>MADE FOR MUSIC</footer>
+</div>
+
+<div class="toast" id="toast">COPIED</div>
+
+<script>
+  // ========== DOM ==========
+  const bpmInput = document.getElementById('bpm-input');
+  const tapBtn = document.getElementById('tap-btn');
+  const resetBtn = document.getElementById('reset-btn');
+  const shareBtn = document.getElementById('share-btn');
+  const metroBtn = document.getElementById('metro-btn');
+  const pulseDots = document.getElementById('pulse-dots');
+  const tsOptions = document.getElementById('ts-options');
+  const noteTbody = document.getElementById('note-tbody');
+  const delayRecs = document.getElementById('delay-recs');
+  const predelayRecs = document.getElementById('predelay-recs');
+  const decayRecs = document.getElementById('decay-recs');
+  const stereoGrid = document.getElementById('stereo-grid');
+  const toast = document.getElementById('toast');
+  const delayTypePicker = document.getElementById('delay-type-picker');
+  const predelayPicker = document.getElementById('predelay-picker');
+  const decayPicker = document.getElementById('decay-picker');
+  const delayVizSvg = document.getElementById('delay-viz');
+  const reverbVizSvg = document.getElementById('reverb-viz');
+  const stereoVizSvg = document.getElementById('stereo-viz');
+  const delayCaption = document.getElementById('delay-caption');
+  const reverbCaption = document.getElementById('reverb-caption');
+  const stereoCaption = document.getElementById('stereo-caption');
+  const haasSlider = document.getElementById('haas-slider');
+  const haasValue = document.getElementById('haas-value');
+  const previewDelayBtn = document.getElementById('preview-delay-btn');
+  const previewReverbBtn = document.getElementById('preview-reverb-btn');
+  const previewStereoBtn = document.getElementById('preview-stereo-btn');
+  const roomVizSvg = document.getElementById('room-viz');
+  const roomCaption = document.getElementById('room-caption');
+  const roomDistanceSlider = document.getElementById('room-distance');
+  const roomDistanceValue = document.getElementById('room-distance-value');
+  const previewRoomBtn = document.getElementById('preview-room-btn');
+
+  // ========== Constants ==========
+  const NOTES = [
+    { label: '1/1 (whole)', div: 0.25 },
+    { label: '1/2 (half)',  div: 0.5 },
+    { label: '1/4 (quarter)', div: 1 },
+    { label: '1/8 (eighth)', div: 2 },
+    { label: '1/16',         div: 4 },
+    { label: '1/32',         div: 8 },
+    { label: '1/64',         div: 16 },
+    { label: '1/128',        div: 32 },
+  ];
+  const TIME_SIGS = [[3, 4], [4, 4], [5, 4], [6, 8], [7, 8]];
+
+  const DELAY_TYPES = [
+    { id: '1/16',  label: '1/16',  div: 4, type: 'straight' },
+    { id: '1/8T',  label: '1/8T',  div: 2, type: 'triplet' },
+    { id: '1/8',   label: '1/8',   div: 2, type: 'straight' },
+    { id: '1/8D',  label: '1/8D',  div: 2, type: 'dotted' },
+    { id: '1/4T',  label: '1/4T',  div: 1, type: 'triplet' },
+    { id: '1/4',   label: '1/4',   div: 1, type: 'straight' },
+    { id: '1/4D',  label: '1/4D',  div: 1, type: 'dotted' },
+    { id: '1/2',   label: '1/2',   div: 0.5, type: 'straight' },
+  ];
+
+  const PREDELAY_TYPES = [
+    { id: '1/128', label: '1/128', div: 32 },
+    { id: '1/64',  label: '1/64',  div: 16 },
+    { id: '1/32',  label: '1/32',  div: 8 },
+    { id: '1/16',  label: '1/16',  div: 4 },
+  ];
+
+  const DECAY_TYPES = [
+    { id: '0.5bar', label: '1/2 bar', mult: 0.5 },
+    { id: '1bar',   label: '1 bar',   mult: 1 },
+    { id: '2bar',   label: '2 bars',  mult: 2 },
+    { id: '4bar',   label: '4 bars',  mult: 4 },
+  ];
+
+  const STEREO_PRESETS = [
+    { ms: 3,  name: 'Subtle',          desc: 'Almost mono, very narrow widening' },
+    { ms: 10, name: 'Moderate',        desc: 'Noticeable width, safe for bass' },
+    { ms: 18, name: 'Haas sweet spot', desc: 'Classic — full but coherent' },
+    { ms: 25, name: 'Wide',            desc: 'Obvious stereo spread' },
+    { ms: 32, name: 'Maximum',         desc: 'Edge of precedence — beyond = echo' },
+  ];
+
+  // ========== State ==========
+  let currentTS = [4, 4];
+  let delayVizType = '1/8D';
+  let reverbPreDelayId = '1/32';
+  let reverbDecayId = '1bar';
+  let haasPosition = 0; // -32 to +32, source position (matches slider)
+  let stageDistance = 0.3; // 0 = near (bright), 1 = far (muffled)
+
+  // Keep active reverb audio chains alive — Chrome GC kills ConvolverNodes
+  // mid-tail if only the destination holds them, cutting the reverb short
+  const activeReverbChains = [];
+
+  // Live Sound Stage tone (toggle on/off, slider updates filter in real time)
+  let stageToneActive = false;
+  let stageChain = null; // { osc, env, filter, post }
+
+  // ========== Math ==========
+  function quarterMs(bpm) { return 60000 / bpm; }
+  function noteMs(bpm, div, type) {
+    let ms = quarterMs(bpm) / div;
+    if (type === 'dotted') ms *= 1.5;
+    if (type === 'triplet') ms *= 2 / 3;
+    return ms;
+  }
+  function barMs(bpm, ts) { return (60000 / bpm) * ts[0] * (4 / ts[1]); }
+  function fmtMs(ms) {
+    if (ms >= 1000) return (ms / 1000).toFixed(2) + ' s';
+    return ms.toFixed(2) + ' ms';
+  }
+  function fmtHz(ms) {
+    const hz = 1000 / ms;
+    if (hz >= 100) return hz.toFixed(1) + ' Hz';
+    return hz.toFixed(2) + ' Hz';
+  }
+
+  // ========== Toast + copy ==========
+  let toastTimer;
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+  }
+  function copyText(text, elem, toastMsg) {
+    const doCopy = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(text)
+      : new Promise((resolve, reject) => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); ta.remove();
+            resolve();
+          } catch (e) { reject(e); }
+        });
+    doCopy.then(() => {
+      showToast(toastMsg || 'COPIED · ' + text);
+      if (elem) {
+        elem.classList.add('copied');
+        setTimeout(() => elem.classList.remove('copied'), 500);
+      }
+    }).catch(() => showToast('COPY FAILED'));
+  }
+  function copyMs(ms, elem) {
+    copyText(ms.toFixed(2), elem, 'COPIED · ' + ms.toFixed(2) + ' MS');
+  }
+
+  // ========== Note table ==========
+  function makeValCell(ms) {
+    const td = document.createElement('td');
+    const span = document.createElement('span');
+    span.className = 'val';
+    span.innerHTML = fmtMs(ms) + '<span class="hz">' + fmtHz(ms) + '</span>';
+    span.onclick = () => copyMs(ms, span);
+    td.appendChild(span);
+    return td;
+  }
+  function renderNoteTable() {
+    const bpm = parseFloat(bpmInput.value) || 120;
+    noteTbody.innerHTML = '';
+    NOTES.forEach(n => {
+      const tr = document.createElement('tr');
+      const nameTd = document.createElement('td');
+      nameTd.className = 'note-name';
+      nameTd.textContent = n.label;
+      tr.appendChild(nameTd);
+      tr.appendChild(makeValCell(noteMs(bpm, n.div, 'straight')));
+      tr.appendChild(makeValCell(noteMs(bpm, n.div, 'dotted')));
+      tr.appendChild(makeValCell(noteMs(bpm, n.div, 'triplet')));
+      noteTbody.appendChild(tr);
+    });
+  }
+
+  // ========== Recommendations ==========
+  function renderRecs(container, items) {
+    container.innerHTML = '';
+    items.forEach(it => {
+      const div = document.createElement('div');
+      div.className = 'rec-item';
+      const left = document.createElement('div');
+      const lbl = document.createElement('div');
+      lbl.className = 'rec-label';
+      lbl.textContent = it.label;
+      const note = document.createElement('div');
+      note.className = 'rec-note';
+      note.textContent = it.note;
+      left.appendChild(lbl); left.appendChild(note);
+      const val = document.createElement('span');
+      val.className = 'rec-value';
+      val.textContent = fmtMs(it.ms);
+      val.onclick = () => copyMs(it.ms, val);
+      div.appendChild(left); div.appendChild(val);
+      container.appendChild(div);
+    });
+  }
+  function renderRecommendations() {
+    const bpm = parseFloat(bpmInput.value) || 120;
+    const oneBar = barMs(bpm, currentTS);
+    renderRecs(delayRecs, [
+      { label: '1/4 note',    ms: noteMs(bpm, 1, 'straight'), note: 'Classic slapback / rhythmic' },
+      { label: '1/8 note',    ms: noteMs(bpm, 2, 'straight'), note: 'Standard musical delay' },
+      { label: '1/8 dotted',  ms: noteMs(bpm, 2, 'dotted'),   note: 'U2 / The Edge vibe' },
+      { label: '1/16 note',   ms: noteMs(bpm, 4, 'straight'), note: 'Tight, percussive' },
+      { label: '1/4 triplet', ms: noteMs(bpm, 1, 'triplet'),  note: 'Off-kilter groove' },
+    ]);
+    renderRecs(predelayRecs, [
+      { label: '1/128', ms: noteMs(bpm, 32, 'straight'), note: 'Tight, transparent' },
+      { label: '1/64',  ms: noteMs(bpm, 16, 'straight'), note: 'Keeps transients clear' },
+      { label: '1/32',  ms: noteMs(bpm, 8, 'straight'),  note: 'More space — good for vocals' },
+      { label: '1/16',  ms: noteMs(bpm, 4, 'straight'),  note: 'Big ballad vocals, pads' },
+    ]);
+    renderRecs(decayRecs, [
+      { label: '1/2 bar', ms: oneBar / 2,  note: 'Short plate / room' },
+      { label: '1 bar',   ms: oneBar,      note: 'Drums, tight mix' },
+      { label: '2 bars',  ms: oneBar * 2,  note: 'Vocals, lush hall' },
+      { label: '4 bars',  ms: oneBar * 4,  note: 'Ambient, pads, cinematic' },
+    ]);
+  }
+
+  // ========== Stereo Haas card ==========
+  function renderStereo() {
+    stereoGrid.innerHTML = '';
+    STEREO_PRESETS.forEach(p => {
+      const d = document.createElement('div');
+      d.className = 'stereo-item';
+      d.innerHTML =
+        '<div class="stereo-ms">' + p.ms + ' ms</div>' +
+        '<div class="stereo-name">' + p.name + '</div>' +
+        '<div class="stereo-desc">' + p.desc + '</div>';
+      d.onclick = () => copyMs(p.ms, d);
+      stereoGrid.appendChild(d);
+    });
+  }
+
+  // ========== Chip pickers for viz controls ==========
+  function renderChipPicker(container, items, getSelectedId, onSelect) {
+    container.innerHTML = '';
+    items.forEach(it => {
+      const b = document.createElement('button');
+      b.className = 'viz-chip' + (it.id === getSelectedId() ? ' active' : '');
+      b.textContent = it.label;
+      b.dataset.chipId = it.id;
+      b.onclick = () => {
+        onSelect(it.id);
+        container.querySelectorAll('.viz-chip').forEach(x => {
+          x.classList.toggle('active', x.dataset.chipId === getSelectedId());
+        });
+      };
+      container.appendChild(b);
+    });
+  }
+
+  // ========== VIZ 1: Delay Timeline ==========
+  function renderDelayViz() {
+    const bpm = parseFloat(bpmInput.value) || 120;
+    const type = DELAY_TYPES.find(d => d.id === delayVizType) || DELAY_TYPES[3];
+    const delayTime = noteMs(bpm, type.div, type.type);
+    const barTime = barMs(bpm, currentTS);
+    const totalMs = barTime * 2;
+    const qMs = quarterMs(bpm);
+
+    const margin = { left: 30, right: 30 };
+    const width = 680 - margin.left - margin.right;
+    const centerY = 70;
+    const scale = width / totalMs;
+
+    // Animation cycle = full viz span (so each echo pulses once per cycle at its time offset)
+    const cycleSec = (totalMs / 1000).toFixed(3);
+
+    let s = '';
+    // Main timeline
+    s += `<line x1="${margin.left}" y1="${centerY}" x2="${margin.left + width}" y2="${centerY}" stroke="rgba(180, 0, 255, 0.4)" stroke-width="1"/>`;
+
+    // Beat grid
+    let beatIdx = 0;
+    for (let t = 0; t <= totalMs + 1; t += qMs) {
+      const x = margin.left + t * scale;
+      const isBarStart = (beatIdx % currentTS[0] === 0);
+      const h = isBarStart ? 22 : 10;
+      const color = isBarStart ? 'rgba(255, 0, 110, 0.5)' : 'rgba(180, 0, 255, 0.3)';
+      const sw = isBarStart ? '1.5' : '1';
+      s += `<line x1="${x}" y1="${centerY - h}" x2="${x}" y2="${centerY + h}" stroke="${color}" stroke-width="${sw}"/>`;
+      if (isBarStart) {
+        s += `<text x="${x}" y="${centerY + 35}" fill="rgba(255, 0, 110, 0.9)" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" text-anchor="middle">BAR ${Math.floor(beatIdx / currentTS[0]) + 1}</text>`;
+      }
+      beatIdx++;
+    }
+
+    // Playhead — positioned by requestAnimationFrame loop (syncs with metronome when playing)
+    s += `<line id="delay-playhead" x1="${margin.left}" y1="${centerY - 30}" x2="${margin.left}" y2="${centerY + 30}" stroke="#ffea00" stroke-width="1.5" opacity="0.55" filter="drop-shadow(0 0 4px #ffea00)"/>`;
+
+    // Source hit — pulses at start of each cycle
+    s += `<circle cx="${margin.left}" cy="${centerY}" r="10" fill="#ff006e" stroke="#ff006e" stroke-width="2">
+      <animate attributeName="r" values="16;10;10" keyTimes="0;0.12;1" dur="${cycleSec}s" begin="0s" repeatCount="indefinite"/>
+    </circle>`;
+    s += `<circle cx="${margin.left}" cy="${centerY}" r="16" fill="none" stroke="#ff006e" stroke-width="1" opacity="0.5">
+      <animate attributeName="r" values="10;22;22" keyTimes="0;0.15;1" dur="${cycleSec}s" begin="0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.8;0;0" keyTimes="0;0.15;1" dur="${cycleSec}s" begin="0s" repeatCount="indefinite"/>
+    </circle>`;
+    s += `<text x="${margin.left}" y="${centerY - 22}" fill="#ff006e" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" text-anchor="middle">SRC</text>`;
+
+    // Echoes — each pulses at its own time offset within the cycle
+    let t = delayTime;
+    let amp = 1;
+    let echoNum = 1;
+    while (t < totalMs && echoNum < 20) {
+      const x = margin.left + t * scale;
+      const r = 3 + amp * 5;
+      const opacity = 0.25 + amp * 0.75;
+      const beginSec = (t / 1000).toFixed(3);
+
+      // Vertical marker
+      s += `<line x1="${x}" y1="${centerY - 25}" x2="${x}" y2="${centerY + 25}" stroke="#00f5ff" stroke-width="0.5" opacity="${(opacity * 0.3).toFixed(2)}"/>`;
+
+      // Echo dot — flashes up then returns to baseline at its time in cycle
+      s += `<circle cx="${x}" cy="${centerY}" r="${r.toFixed(1)}" fill="#00f5ff" opacity="${opacity.toFixed(2)}">
+        <animate attributeName="r" values="${(r * 1.8).toFixed(1)};${r.toFixed(1)};${r.toFixed(1)}" keyTimes="0;0.15;1" dur="${cycleSec}s" begin="${beginSec}s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="1;${opacity.toFixed(2)};${opacity.toFixed(2)}" keyTimes="0;0.15;1" dur="${cycleSec}s" begin="${beginSec}s" repeatCount="indefinite"/>
+      </circle>`;
+
+      s += `<text x="${x}" y="${centerY - 22}" fill="#00f5ff" font-family="Orbitron, sans-serif" font-size="8" opacity="${opacity.toFixed(2)}" text-anchor="middle">#${echoNum}</text>`;
+      t += delayTime;
+      amp *= 0.72;
+      echoNum++;
+    }
+
+    delayVizSvg.innerHTML = s;
+    delayCaption.innerHTML = `<span class="acc-pink">${type.label}</span> @ ${bpm.toFixed(1)} BPM = <span class="acc-cyan">${delayTime.toFixed(1)} ms</span> between echoes`;
+  }
+
+  // ========== VIZ 2: Reverb Envelope ==========
+  function renderReverbViz() {
+    const bpm = parseFloat(bpmInput.value) || 120;
+    const preDelayType = PREDELAY_TYPES.find(p => p.id === reverbPreDelayId) || PREDELAY_TYPES[2];
+    const decayType = DECAY_TYPES.find(d => d.id === reverbDecayId) || DECAY_TYPES[1];
+    const preMs = noteMs(bpm, preDelayType.div, 'straight');
+    const decayMsVal = barMs(bpm, currentTS) * decayType.mult;
+
+    const margin = { left: 40, right: 30, top: 20, bottom: 60 };
+    const innerW = 680 - margin.left - margin.right;
+    const innerH = 200 - margin.top - margin.bottom;
+    const baseY = margin.top + innerH;
+    const topY = margin.top + 10;
+
+    const totalMs = preMs + decayMsVal + Math.max(50, decayMsVal * 0.05);
+    const scale = innerW / totalMs;
+
+    // Animation cycle — add some idle time after tail ends so the loop doesn't feel hectic
+    const idleMs = Math.max(400, (preMs + decayMsVal) * 0.15);
+    const cycleMs = preMs + decayMsVal + idleMs;
+    const cycleSec = (cycleMs / 1000).toFixed(3);
+
+    // Key time anchors within the cycle
+    const kDirect = 0;
+    const kPreEnd = preMs / cycleMs;          // direct ends / pre starts countdown
+    const kEarlyStart = kPreEnd;                // reflections start at preEnd
+    const earlyDurMs = Math.min(80, decayMsVal * 0.15);
+    const kEarlyEnd = (preMs + earlyDurMs) / cycleMs;
+    const kDecayEnd = (preMs + decayMsVal) / cycleMs;
+
+    let s = '';
+    s += `<defs>
+      <linearGradient id="tail-grad" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#00f5ff" stop-opacity="0.7"/>
+        <stop offset="0.5" stop-color="#00f5ff" stop-opacity="0.3"/>
+        <stop offset="1" stop-color="#00f5ff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>`;
+
+    // Baseline
+    s += `<line x1="${margin.left}" y1="${baseY}" x2="${margin.left + innerW}" y2="${baseY}" stroke="rgba(180, 0, 255, 0.4)" stroke-width="1"/>`;
+
+    // Direct sound — flash briefly at start of each cycle, then dim to baseline
+    const directX = margin.left;
+    s += `<line x1="${directX}" y1="${baseY}" x2="${directX}" y2="${topY}" stroke="#ff006e" stroke-width="4" opacity="0.6">
+      <animate attributeName="opacity" values="1;0.6;0.6" keyTimes="0;0.05;1" dur="${cycleSec}s" begin="0s" repeatCount="indefinite"/>
+      <animate attributeName="stroke-width" values="6;4;4" keyTimes="0;0.05;1" dur="${cycleSec}s" begin="0s" repeatCount="indefinite"/>
+    </line>`;
+    s += `<circle cx="${directX}" cy="${topY}" r="4" fill="#ff006e">
+      <animate attributeName="r" values="7;4;4" keyTimes="0;0.05;1" dur="${cycleSec}s" begin="0s" repeatCount="indefinite"/>
+    </circle>`;
+    s += `<text x="${directX}" y="${topY - 6}" fill="#ff006e" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" text-anchor="start">DIRECT</text>`;
+
+    // Pre-delay gap indicator
+    const preEndX = margin.left + preMs * scale;
+    s += `<line x1="${directX}" y1="${baseY + 15}" x2="${preEndX}" y2="${baseY + 15}" stroke="#ffea00" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+    s += `<line x1="${directX}" y1="${baseY + 10}" x2="${directX}" y2="${baseY + 20}" stroke="#ffea00" stroke-width="1.5"/>`;
+    s += `<line x1="${preEndX}" y1="${baseY + 10}" x2="${preEndX}" y2="${baseY + 20}" stroke="#ffea00" stroke-width="1.5"/>`;
+    const preMidX = (directX + preEndX) / 2;
+    s += `<text x="${preMidX}" y="${baseY + 34}" fill="#ffea00" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" text-anchor="middle">PRE ${preMs.toFixed(0)}ms</text>`;
+
+    // Early reflections — each flashes at its offset in the cycle
+    const earlyEndX = preEndX + earlyDurMs * scale;
+    const reflectCount = 7;
+    for (let i = 0; i < reflectCount; i++) {
+      const prog = i / (reflectCount - 1);
+      const x = preEndX + earlyDurMs * scale * prog;
+      const h = (innerH - 10) * (0.75 - prog * 0.35) * (0.7 + Math.sin(i * 2.3) * 0.3);
+      const baseOp = 0.9 - prog * 0.25;
+      const reflectBeginSec = ((preMs + earlyDurMs * prog) / 1000).toFixed(3);
+      s += `<line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY - h}" stroke="#00f5ff" stroke-width="1.5" opacity="${baseOp.toFixed(2)}">
+        <animate attributeName="opacity" values="1;${baseOp.toFixed(2)};${baseOp.toFixed(2)}" keyTimes="0;0.08;1" dur="${cycleSec}s" begin="${reflectBeginSec}s" repeatCount="indefinite"/>
+        <animate attributeName="stroke-width" values="2.5;1.5;1.5" keyTimes="0;0.08;1" dur="${cycleSec}s" begin="${reflectBeginSec}s" repeatCount="indefinite"/>
+      </line>`;
+    }
+
+    // Late reverb tail — fades in then gradually fades out within the cycle
+    const tailStartX = earlyEndX;
+    const tailEndX = margin.left + (preMs + decayMsVal) * scale;
+    const tailMaxY = baseY - (innerH - 10) * 0.45;
+    const tailPath = `M ${tailStartX} ${tailMaxY} ` +
+                     `C ${tailStartX + (tailEndX - tailStartX) * 0.3} ${tailMaxY + (baseY - tailMaxY) * 0.3},` +
+                     `  ${tailStartX + (tailEndX - tailStartX) * 0.7} ${baseY - 2},` +
+                     `  ${tailEndX} ${baseY} ` +
+                     `L ${tailStartX} ${baseY} Z`;
+    // Tail animates: appears after early reflections, stays until decay end, then fades
+    s += `<path d="${tailPath}" fill="url(#tail-grad)" stroke="#00f5ff" stroke-width="0.5" opacity="0.6">
+      <animate attributeName="opacity"
+               values="0;0.9;0.9;0.2;0.2"
+               keyTimes="0;${kEarlyEnd.toFixed(3)};${((kEarlyEnd + kDecayEnd) / 2).toFixed(3)};${kDecayEnd.toFixed(3)};1"
+               dur="${cycleSec}s"
+               repeatCount="indefinite"/>
+    </path>`;
+
+    // Decay indicator line
+    s += `<line x1="${preEndX}" y1="${baseY + 40}" x2="${tailEndX}" y2="${baseY + 40}" stroke="#00f5ff" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+    s += `<line x1="${preEndX}" y1="${baseY + 35}" x2="${preEndX}" y2="${baseY + 45}" stroke="#00f5ff" stroke-width="1.5"/>`;
+    s += `<line x1="${tailEndX}" y1="${baseY + 35}" x2="${tailEndX}" y2="${baseY + 45}" stroke="#00f5ff" stroke-width="1.5"/>`;
+    const decayMidX = (preEndX + tailEndX) / 2;
+    const decayLbl = decayMsVal >= 1000 ? (decayMsVal / 1000).toFixed(2) + 's' : decayMsVal.toFixed(0) + 'ms';
+    s += `<text x="${decayMidX}" y="${baseY + 54}" fill="#00f5ff" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" text-anchor="middle">DECAY ${decayLbl}</text>`;
+
+    // Section labels
+    const earlyMidX = (preEndX + earlyEndX) / 2;
+    s += `<text x="${earlyMidX}" y="${margin.top + 5}" fill="#00f5ff" font-family="Orbitron, sans-serif" font-size="8" opacity="0.8" text-anchor="middle">EARLY REFL</text>`;
+    const tailMidX = (earlyEndX + tailEndX) / 2;
+    s += `<text x="${tailMidX}" y="${margin.top + 5}" fill="#00f5ff" font-family="Orbitron, sans-serif" font-size="8" opacity="0.6" text-anchor="middle">LATE TAIL</text>`;
+
+    reverbVizSvg.innerHTML = s;
+    reverbCaption.innerHTML = `Pre-delay <span class="acc-yellow">${preMs.toFixed(1)} ms</span> · Decay <span class="acc-cyan">${decayLbl}</span> · Total <span class="acc-pink">${fmtMs(preMs + decayMsVal)}</span>`;
+  }
+
+  // ========== VIZ 3: Stereo Field ==========
+  function renderStereoViz() {
+    const pos = haasPosition; // -32 to +32
+    const absPos = Math.abs(pos);
+    const isEcho = absPos > 30;
+
+    // viewBox 680 x 280
+    const centerX = 340;
+    const listenerY = 220;
+    const speakerY = 60;
+    const leftX = 140;
+    const rightX = 540;
+
+    // Source position: smooth interpolation, saturates at ±25 ms
+    const norm = Math.max(-1, Math.min(1, pos / 25));
+    const maxOffset = 190;
+    const sourceX = centerX + norm * maxOffset;
+    const sourceY = speakerY + 8;
+
+    // Smooth lead factors (0..1 for each side) — proportional to position, no binary flip
+    const leftLeadFactor = Math.max(0, -norm);   // 1 when pos=-25, 0 when pos>=0
+    const rightLeadFactor = Math.max(0, norm);    // 1 when pos=+25, 0 when pos<=0
+
+    // Beam visuals scale smoothly with lead factor
+    const leftBeamOp  = 0.25 + leftLeadFactor  * 0.55;
+    const rightBeamOp = 0.25 + rightLeadFactor * 0.55;
+    const leftBeamW   = 1 + leftLeadFactor  * 1.8;
+    const rightBeamW  = 1 + rightLeadFactor * 1.8;
+
+    // Speaker fill alpha — smooth interpolation
+    const leftFillAlpha  = 0.3 + leftLeadFactor  * 0.7;
+    const rightFillAlpha = 0.3 + rightLeadFactor * 0.7;
+
+    // Dash-flow duration: faster when leading, slower when not
+    // Using a min cap so it's always visible but subtle
+    const leftFlowDur  = (1.4 - leftLeadFactor  * 0.9).toFixed(2); // 1.4s → 0.5s
+    const rightFlowDur = (1.4 - rightLeadFactor * 0.9).toFixed(2);
+
+    let s = '';
+
+    // Concentric field rings around listener
+    s += `<circle cx="${centerX}" cy="${listenerY}" r="170" fill="none" stroke="rgba(180, 0, 255, 0.08)" stroke-dasharray="3,5"/>`;
+    s += `<circle cx="${centerX}" cy="${listenerY}" r="120" fill="none" stroke="rgba(180, 0, 255, 0.12)" stroke-dasharray="3,5"/>`;
+    s += `<circle cx="${centerX}" cy="${listenerY}" r="70" fill="none" stroke="rgba(180, 0, 255, 0.2)" stroke-dasharray="3,5"/>`;
+
+    // Speaker beams — both always visible, smooth opacity/width, with flowing dashes
+    s += `<line x1="${leftX}" y1="${speakerY + 15}" x2="${centerX}" y2="${listenerY}" stroke="#ff006e" stroke-width="${leftBeamW.toFixed(2)}" opacity="${leftBeamOp.toFixed(2)}" stroke-dasharray="6,4" stroke-linecap="round">
+      <animate attributeName="stroke-dashoffset" from="0" to="-10" dur="${leftFlowDur}s" repeatCount="indefinite"/>
+    </line>`;
+    s += `<line x1="${rightX}" y1="${speakerY + 15}" x2="${centerX}" y2="${listenerY}" stroke="#ff006e" stroke-width="${rightBeamW.toFixed(2)}" opacity="${rightBeamOp.toFixed(2)}" stroke-dasharray="6,4" stroke-linecap="round">
+      <animate attributeName="stroke-dashoffset" from="0" to="-10" dur="${rightFlowDur}s" repeatCount="indefinite"/>
+    </line>`;
+
+    // Center reference line
+    s += `<line x1="${centerX}" y1="${listenerY}" x2="${centerX}" y2="${speakerY + 15}" stroke="rgba(180, 0, 255, 0.15)" stroke-dasharray="2,4"/>`;
+
+    // Stereo field axis
+    s += `<line x1="${leftX}" y1="${speakerY + 60}" x2="${rightX}" y2="${speakerY + 60}" stroke="rgba(0, 245, 255, 0.15)" stroke-width="1"/>`;
+    for (let i = 0; i <= 8; i++) {
+      const tx = leftX + (rightX - leftX) * (i / 8);
+      const isCenter = (i === 4);
+      s += `<line x1="${tx}" y1="${speakerY + 55}" x2="${tx}" y2="${speakerY + 65}" stroke="rgba(0, 245, 255, ${isCenter ? 0.5 : 0.25})" stroke-width="${isCenter ? 1.5 : 1}"/>`;
+    }
+    s += `<text x="${leftX}" y="${speakerY + 82}" fill="rgba(0, 245, 255, 0.6)" font-family="Orbitron, sans-serif" font-size="9" text-anchor="middle">LEFT</text>`;
+    s += `<text x="${centerX}" y="${speakerY + 82}" fill="rgba(0, 245, 255, 0.6)" font-family="Orbitron, sans-serif" font-size="9" text-anchor="middle">CENTER</text>`;
+    s += `<text x="${rightX}" y="${speakerY + 82}" fill="rgba(0, 245, 255, 0.6)" font-family="Orbitron, sans-serif" font-size="9" text-anchor="middle">RIGHT</text>`;
+
+    // Speakers — smooth fill alpha
+    s += `<rect x="${leftX - 22}" y="${speakerY - 16}" width="44" height="32" rx="3" fill="rgba(255, 0, 110, ${leftFillAlpha.toFixed(2)})" stroke="#ff006e" stroke-width="1.5"/>`;
+    s += `<text x="${leftX}" y="${speakerY + 4}" fill="#0a0014" font-family="Orbitron, sans-serif" font-size="12" font-weight="900" text-anchor="middle">L</text>`;
+    s += `<rect x="${rightX - 22}" y="${speakerY - 16}" width="44" height="32" rx="3" fill="rgba(255, 0, 110, ${rightFillAlpha.toFixed(2)})" stroke="#ff006e" stroke-width="1.5"/>`;
+    s += `<text x="${rightX}" y="${speakerY + 4}" fill="#0a0014" font-family="Orbitron, sans-serif" font-size="12" font-weight="900" text-anchor="middle">R</text>`;
+
+    // Listener head (with gentle breathing)
+    s += `<circle cx="${centerX}" cy="${listenerY}" r="20" fill="#b400ff" opacity="0.9" stroke="#b400ff" stroke-width="2">
+      <animate attributeName="r" values="20;20.8;20" dur="3s" repeatCount="indefinite"/>
+    </circle>`;
+    s += `<circle cx="${centerX - 20}" cy="${listenerY}" r="5" fill="#b400ff" opacity="0.9"/>`;
+    s += `<circle cx="${centerX + 20}" cy="${listenerY}" r="5" fill="#b400ff" opacity="0.9"/>`;
+    s += `<text x="${centerX}" y="${listenerY + 42}" fill="rgba(180, 0, 255, 0.8)" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" text-anchor="middle">YOU</text>`;
+
+    // Perceived source dot with breathing pulse
+    const sourceColor = isEcho ? '#ffea00' : '#00f5ff';
+    const sourceFillY = sourceY + 60;
+    // Outer glow ring
+    s += `<circle cx="${sourceX}" cy="${sourceFillY}" r="22" fill="${sourceColor}" opacity="0.15">
+      <animate attributeName="r" values="22;28;22" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.15;0.05;0.15" dur="2.2s" repeatCount="indefinite"/>
+    </circle>`;
+    // Mid ring
+    s += `<circle cx="${sourceX}" cy="${sourceFillY}" r="14" fill="${sourceColor}" opacity="0.35">
+      <animate attributeName="r" values="14;16;14" dur="2.2s" repeatCount="indefinite"/>
+    </circle>`;
+    // Core dot — pulses in tandem
+    s += `<circle cx="${sourceX}" cy="${sourceFillY}" r="8" fill="${sourceColor}">
+      <animate attributeName="r" values="8;9.5;8" dur="2.2s" repeatCount="indefinite"/>
+    </circle>`;
+    s += `<text x="${sourceX}" y="${sourceFillY + 38}" fill="${sourceColor}" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" text-anchor="middle">SOURCE</text>`;
+
+    stereoVizSvg.innerHTML = s;
+
+    // Caption
+    let caption;
+    if (pos === 0) {
+      caption = `Both channels simultaneous — source perceived <span class="acc-cyan">dead center</span>`;
+    } else if (isEcho) {
+      const delayCh = pos > 0 ? 'LEFT' : 'RIGHT';
+      caption = `<span class="acc-yellow">⚠ ECHO ZONE</span> — past ~30 ms the brain hears this as a separate echo, not widening. Delay on <span class="acc-pink">${delayCh}</span> channel: ${absPos.toFixed(1)} ms`;
+    } else {
+      const side = pos < 0 ? 'LEFT' : 'RIGHT';
+      const delayCh = pos > 0 ? 'LEFT' : 'RIGHT';
+      caption = `Source pulled to <span class="acc-cyan">${side}</span> — apply <span class="acc-pink">${absPos.toFixed(1)} ms</span> delay to the <span class="acc-pink">${delayCh}</span> channel in your mix`;
+    }
+    stereoCaption.innerHTML = caption;
+  }
+
+  // ========== VIZ 4: Sound Stage (depth + frequency) ==========
+  function renderRoomViz() {
+    const d = stageDistance; // 0 = near, 1 = far
+
+    // Stage perspective geometry
+    const nearY = 200, nearX1 = 40,  nearX2 = 640;
+    const farY  = 45,  farX1  = 250, farX2  = 430;
+
+    // Listener position (audience, in front of stage)
+    const lisX = 340, lisY = 238;
+
+    // Source position on stage at depth d
+    const srcY = nearY + (farY - nearY) * d;           // moves toward back as d → 1
+    const srcX = 340;
+    const srcR = 22 - 14 * d;                           // shrinks with distance
+    const srcOp = 1 - 0.45 * d;                         // dims with distance
+
+    // Low-pass cutoff — near = 16 kHz (full bright), far = 600 Hz (muffled)
+    // Log-interpolated so the curve shifts smoothly
+    const cutoffHz = Math.round(16000 * Math.pow(600 / 16000, d));
+
+    let s = '';
+
+    // Stage floor (trapezoid with perspective)
+    s += `<path d="M ${nearX1} ${nearY} L ${nearX2} ${nearY} L ${farX2} ${farY} L ${farX1} ${farY} Z" fill="rgba(180, 0, 255, 0.06)" stroke="rgba(180, 0, 255, 0.45)" stroke-width="1.5"/>`;
+
+    // Depth guide lines (horizontal, converging toward back)
+    const gridCount = 5;
+    for (let i = 1; i < gridCount; i++) {
+      const t = i / gridCount;
+      const lineY = nearY + (farY - nearY) * t;
+      const lineX1 = nearX1 + (farX1 - nearX1) * t;
+      const lineX2 = nearX2 + (farX2 - nearX2) * t;
+      s += `<line x1="${lineX1}" y1="${lineY}" x2="${lineX2}" y2="${lineY}" stroke="rgba(180, 0, 255, ${(0.25 * (1 - t)).toFixed(2)})" stroke-width="0.8" stroke-dasharray="3,3"/>`;
+    }
+
+    // Converging side lines to emphasise depth
+    s += `<line x1="${nearX1}" y1="${nearY}" x2="${farX1}" y2="${farY}" stroke="rgba(180, 0, 255, 0.25)" stroke-width="0.8"/>`;
+    s += `<line x1="${nearX2}" y1="${nearY}" x2="${farX2}" y2="${farY}" stroke="rgba(180, 0, 255, 0.25)" stroke-width="0.8"/>`;
+
+    // Depth labels
+    s += `<text x="${nearX1 + 12}" y="${nearY - 8}" fill="rgba(0, 245, 255, 0.75)" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" letter-spacing="1">NEAR · BRIGHT</text>`;
+    s += `<text x="${farX2 - 12}" y="${farY - 8}" fill="rgba(180, 0, 255, 0.75)" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" text-anchor="end" letter-spacing="1">FAR · DARK</text>`;
+
+    // Source — concentric halos indicating spectrum richness
+    //   near (d≈0): bright cyan, many halos (full spectrum)
+    //   far  (d≈1): dim purple, few halos (filtered)
+    const srcColor = d < 0.5 ? '#00f5ff' : '#b400ff';
+    const haloCount = Math.max(1, Math.round((1 - d) * 3));
+    for (let i = haloCount; i > 0; i--) {
+      const ringR = srcR + i * 9;
+      const ringOp = 0.22 * (1 - d) * (1 - i / (haloCount + 1));
+      s += `<circle cx="${srcX}" cy="${srcY}" r="${ringR.toFixed(1)}" fill="${srcColor}" opacity="${ringOp.toFixed(2)}"/>`;
+    }
+
+    // Source core with gentle breathing
+    s += `<circle cx="${srcX}" cy="${srcY}" r="${srcR.toFixed(1)}" fill="${srcColor}" opacity="${srcOp.toFixed(2)}" filter="drop-shadow(0 0 ${(10 - 6 * d).toFixed(1)}px ${srcColor})">
+      <animate attributeName="r" values="${srcR.toFixed(1)};${(srcR + 2).toFixed(1)};${srcR.toFixed(1)}" dur="2.2s" repeatCount="indefinite"/>
+    </circle>`;
+    s += `<text x="${srcX}" y="${(srcY - srcR - 8).toFixed(1)}" fill="${srcColor}" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" text-anchor="middle">SOURCE</text>`;
+
+    // Listener (audience member, front of stage)
+    s += `<circle cx="${lisX}" cy="${lisY}" r="14" fill="#b400ff" stroke="#b400ff" stroke-width="2" filter="drop-shadow(0 0 8px #b400ff)"/>`;
+    s += `<circle cx="${lisX - 14}" cy="${lisY}" r="4" fill="#b400ff"/>`;
+    s += `<circle cx="${lisX + 14}" cy="${lisY}" r="4" fill="#b400ff"/>`;
+    s += `<text x="${lisX}" y="${lisY + 30}" fill="rgba(180, 0, 255, 0.9)" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" text-anchor="middle">YOU</text>`;
+
+    // ---------- Frequency response curve below ----------
+    const specX = 40, specY = 275, specW = 600, specH = 45;
+
+    // Background panel
+    s += `<rect x="${specX}" y="${specY}" width="${specW}" height="${specH}" fill="rgba(5, 0, 10, 0.65)" stroke="rgba(0, 245, 255, 0.3)" stroke-width="1"/>`;
+
+    // Frequency axis (log scale 20 Hz → 20 kHz)
+    const fMin = 20, fMax = 20000;
+    const logRange = Math.log10(fMax / fMin);
+    const freqToX = (f) => specX + (Math.log10(f / fMin) / logRange) * specW;
+
+    // Tick labels
+    [20, 200, 2000, 20000].forEach((f, i) => {
+      const fx = freqToX(f);
+      const lbl = f >= 1000 ? (f / 1000) + 'k' : String(f);
+      s += `<text x="${fx}" y="${specY + specH + 11}" fill="rgba(0, 245, 255, 0.55)" font-family="Share Tech Mono, monospace" font-size="9" text-anchor="middle">${lbl} Hz</text>`;
+    });
+
+    // Filter response curve (first-order low-pass shape)
+    const curvePoints = [];
+    const steps = 80;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const f = fMin * Math.pow(fMax / fMin, t);
+      const amp = 1 / Math.sqrt(1 + Math.pow(f / cutoffHz, 2));
+      const x = specX + t * specW;
+      const y = specY + specH - amp * (specH - 4);
+      curvePoints.push(x.toFixed(1) + ',' + y.toFixed(1));
+    }
+    // Filled region under curve
+    const fillPoints = curvePoints.concat([(specX + specW) + ',' + (specY + specH), specX + ',' + (specY + specH)]);
+    s += `<polygon points="${fillPoints.join(' ')}" fill="#00f5ff" opacity="0.18"/>`;
+    // Curve line on top
+    s += `<polyline points="${curvePoints.join(' ')}" fill="none" stroke="#00f5ff" stroke-width="2" opacity="0.95"/>`;
+
+    // Cutoff marker
+    const cutoffX = freqToX(cutoffHz);
+    s += `<line x1="${cutoffX.toFixed(1)}" y1="${specY}" x2="${cutoffX.toFixed(1)}" y2="${specY + specH}" stroke="#ffea00" stroke-width="1" stroke-dasharray="3,3" opacity="0.75"/>`;
+    const cutoffLbl = cutoffHz >= 1000 ? (cutoffHz / 1000).toFixed(1) + ' kHz' : cutoffHz + ' Hz';
+    s += `<text x="${cutoffX.toFixed(1)}" y="${specY - 4}" fill="#ffea00" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" text-anchor="middle">${cutoffLbl}</text>`;
+
+    roomVizSvg.innerHTML = s;
+
+    // Caption
+    const percent = Math.round(d * 100);
+    roomCaption.innerHTML = `Distance <span class="acc-pink">${percent}%</span> · high-freq cutoff <span class="acc-yellow">${cutoffLbl}</span> · less high end = feels farther`;
+  }
+
+  // ========== Audio preview ==========
+  function markPreviewPlaying(btn, ms) {
+    btn.classList.add('playing');
+    if (btn._playingTimer) clearTimeout(btn._playingTimer);
+    btn._playingTimer = setTimeout(() => btn.classList.remove('playing'), ms);
+  }
+
+  function playTone(time, duration, freq, amp, type) {
+    const osc = audioCtx.createOscillator();
+    const env = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    env.gain.setValueAtTime(0, time);
+    env.gain.linearRampToValueAtTime(amp, time + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    osc.connect(env);
+    env.connect(audioCtx.destination);
+    osc.start(time);
+    osc.stop(time + duration + 0.05);
+    return env;
+  }
+
+  function previewDelay() {
+    if (!initAudio()) { showToast('AUDIO NOT SUPPORTED'); return; }
+    const bpm = parseFloat(bpmInput.value) || 120;
+    const type = DELAY_TYPES.find(d => d.id === delayVizType);
+    const delayTime = noteMs(bpm, type.div, type.type);
+
+    // Re-render viz AND force SMIL timeline to zero so echo pulses fire from begin
+    renderDelayViz();
+    try { delayVizSvg.setCurrentTime(0); } catch (e) {}
+
+    // Schedule audio with tiny lead to account for browser render latency
+    const now = audioCtx.currentTime + 0.02;
+
+    // Playhead also starts fresh from left edge in sync with first audio tone
+    playheadUsesAudio = true;
+    playheadRefTime = now;
+
+    const echoCount = 6;
+    let amp = 0.35;
+    for (let i = 0; i < echoCount; i++) {
+      const t = now + (i * delayTime) / 1000;
+      playTone(t, 0.3, 500, amp, 'sine');
+      amp *= 0.62;
+    }
+    const totalMs = (echoCount * delayTime) + 300;
+    showToast('♪ DELAY · ' + type.label);
+    markPreviewPlaying(previewDelayBtn, totalMs);
+  }
+
+  function previewStereo() {
+    if (!initAudio()) { showToast('AUDIO NOT SUPPORTED'); return; }
+    const pos = haasPosition;
+    const absDelay = Math.abs(pos) / 1000;
+    const now = audioCtx.currentTime + 0.05;
+
+    // Play 3 clicks spaced 400ms apart so the ear has time to localize
+    for (let i = 0; i < 3; i++) {
+      const t = now + i * 0.4;
+      const merger = audioCtx.createChannelMerger(2);
+      merger.connect(audioCtx.destination);
+
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 500;
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(0.3, t + 0.005);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      osc.connect(env);
+
+      const delayL = audioCtx.createDelay(0.1);
+      const delayR = audioCtx.createDelay(0.1);
+      // pos > 0 → source at RIGHT → R should play first → delay LEFT channel
+      // pos < 0 → source at LEFT → L should play first → delay RIGHT channel
+      if (pos > 0) {
+        delayL.delayTime.value = absDelay;
+        delayR.delayTime.value = 0;
+      } else if (pos < 0) {
+        delayL.delayTime.value = 0;
+        delayR.delayTime.value = absDelay;
+      } else {
+        delayL.delayTime.value = 0;
+        delayR.delayTime.value = 0;
+      }
+      env.connect(delayL);
+      env.connect(delayR);
+      delayL.connect(merger, 0, 0);
+      delayR.connect(merger, 0, 1);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    }
+    showToast('♪ STEREO · ' + pos.toFixed(1) + ' MS');
+    markPreviewPlaying(previewStereoBtn, 1400);
+  }
+
+  // Generate impulse response — softer decay keeps the tail audible for the full length,
+  // plus a fade-out at the end so the IR doesn't cut to zero (which causes a click)
+  function generateImpulseResponse(decayMs) {
+    const sampleRate = audioCtx.sampleRate;
+    const capped = Math.min(decayMs, 5000); // CPU cap
+    const length = Math.max(Math.floor(sampleRate * capped / 1000), Math.floor(sampleRate * 0.2));
+    const buffer = audioCtx.createBuffer(2, length, sampleRate);
+    // tau chosen so amp at end of buffer ≈ exp(-4) = 1.8% (−35 dB) — gentle enough that
+    // the tail stays perceptually audible until the very end
+    const tauSamples = length / 4;
+
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch);
+      // Early reflections — 10 spikes across the first ~80 ms
+      for (let i = 0; i < 10; i++) {
+        const tSec = 0.005 + i * 0.008 + Math.random() * 0.004;
+        const idx = Math.floor(tSec * sampleRate);
+        if (idx < length) {
+          data[idx] += (Math.random() * 2 - 1) * (0.85 - i * 0.06);
+        }
+      }
+      // Diffuse tail — exponential-decay noise
+      for (let i = 0; i < length; i++) {
+        data[i] += (Math.random() * 2 - 1) * Math.exp(-i / tauSamples) * 0.5;
+      }
+      // Smooth fade-out on the last ~5% so the buffer ends at true silence
+      const fadeLen = Math.min(4410, Math.floor(length * 0.05));
+      for (let i = 0; i < fadeLen; i++) {
+        data[length - fadeLen + i] *= 1 - i / fadeLen;
+      }
+    }
+    return buffer;
+  }
+
+  function previewReverb() {
+    if (!initAudio()) { showToast('AUDIO NOT SUPPORTED'); return; }
+    const bpm = parseFloat(bpmInput.value) || 120;
+    const preDelayType = PREDELAY_TYPES.find(p => p.id === reverbPreDelayId);
+    const decayType = DECAY_TYPES.find(d => d.id === reverbDecayId);
+    const preMs = noteMs(bpm, preDelayType.div, 'straight');
+    const decayMsVal = Math.min(barMs(bpm, currentTS) * decayType.mult, 5000);
+
+    // Re-render reverb envelope + force SMIL time reset so it matches audio start
+    renderReverbViz();
+    try { reverbVizSvg.setCurrentTime(0); } catch (e) {}
+
+    const now = audioCtx.currentTime + 0.02;
+
+    // Build signal chain
+    const convolver = audioCtx.createConvolver();
+    convolver.normalize = false; // Chrome's auto-normalize kills long-tail loudness
+    convolver.buffer = generateImpulseResponse(decayMsVal);
+
+    const preDelay = audioCtx.createDelay(1);
+    preDelay.delayTime.value = preMs / 1000;
+
+    const osc = audioCtx.createOscillator();
+    const env = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 500;
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(0.45, now + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+    osc.connect(env);
+
+    // Dry (direct)
+    const dry = audioCtx.createGain();
+    dry.gain.value = 0.45;
+    env.connect(dry);
+    dry.connect(audioCtx.destination);
+
+    // Wet (pre-delay → convolver)
+    const wet = audioCtx.createGain();
+    wet.gain.value = 0.6;
+    env.connect(preDelay);
+    preDelay.connect(convolver);
+    convolver.connect(wet);
+    wet.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.4);
+
+    // ✱ Critical: hold strong references to all nodes in a persistent array.
+    // Without this, Chrome GC disposes the ConvolverNode mid-tail once the
+    // oscillator stops, and the reverb cuts off early ("sounds like 1 sec").
+    const chain = { osc, env, preDelay, convolver, dry, wet };
+    activeReverbChains.push(chain);
+    const liveMs = preMs + decayMsVal + 2000;
+    setTimeout(() => {
+      const idx = activeReverbChains.indexOf(chain);
+      if (idx >= 0) activeReverbChains.splice(idx, 1);
+    }, liveMs);
+
+    const decayLbl = decayMsVal >= 1000 ? (decayMsVal / 1000).toFixed(2) + 's' : decayMsVal.toFixed(0) + 'ms';
+    showToast('♪ REVERB · ' + decayLbl);
+    markPreviewPlaying(previewReverbBtn, preMs + decayMsVal + 500);
+  }
+
+  // Sound Stage live tone — toggle on/off (like the metronome).
+  // Slider updates the filter cutoff in real time while the tone plays.
+  function stageCutoffHz(d) {
+    return Math.round(16000 * Math.pow(600 / 16000, d));
+  }
+
+  function startStageTone() {
+    if (!initAudio()) { showToast('AUDIO NOT SUPPORTED'); return; }
+    if (stageToneActive) return;
+
+    const now = audioCtx.currentTime + 0.02;
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sawtooth'; // rich harmonics → filter effect is obvious
+    osc.frequency.value = 220; // A3
+
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(0.13, now + 0.06); // smooth fade-in, avoids click
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = stageCutoffHz(stageDistance);
+    filter.Q.value = 0.7;
+
+    const post = audioCtx.createGain();
+    post.gain.value = 1 + stageDistance * 0.6; // slight boost when far so it doesn't vanish
+
+    osc.connect(env);
+    env.connect(filter);
+    filter.connect(post);
+    post.connect(audioCtx.destination);
+
+    osc.start(now);
+
+    stageChain = { osc, env, filter, post };
+    stageToneActive = true;
+    previewRoomBtn.textContent = '■ STOP TONE';
+    previewRoomBtn.classList.add('playing');
+    showToast('♪ STAGE TONE ON');
+  }
+
+  function stopStageTone() {
+    if (!stageToneActive || !stageChain) return;
+    const t = audioCtx.currentTime;
+    const { osc, env } = stageChain;
+    try {
+      // Smooth fade-out to avoid click
+      env.gain.cancelScheduledValues(t);
+      env.gain.setValueAtTime(env.gain.value, t);
+      env.gain.linearRampToValueAtTime(0, t + 0.06);
+      osc.stop(t + 0.09);
+    } catch (e) {}
+    stageChain = null;
+    stageToneActive = false;
+    previewRoomBtn.textContent = '♪ PLAY TONE';
+    previewRoomBtn.classList.remove('playing');
+  }
+
+  function toggleStageTone() {
+    if (stageToneActive) stopStageTone();
+    else startStageTone();
+  }
+
+  // ========== Playhead (requestAnimationFrame, syncs with metronome when playing) ==========
+  let playheadRefTime = performance.now() / 1000; // seconds
+  let playheadUsesAudio = false;
+
+  function updatePlayheadLoop() {
+    const playhead = delayVizSvg && delayVizSvg.querySelector('#delay-playhead');
+    if (playhead) {
+      const bpm = parseFloat(bpmInput.value) || 120;
+      const totalMs = barMs(bpm, currentTS) * 2;
+      const margin = 30;
+      const width = 680 - 60;
+
+      const nowSec = (playheadUsesAudio && audioCtx) ? audioCtx.currentTime : performance.now() / 1000;
+      const elapsedMs = (nowSec - playheadRefTime) * 1000;
+
+      let x;
+      if (elapsedMs < 0) {
+        // Metronome just started, first beat hasn't played yet — park at left edge
+        x = margin;
+      } else {
+        const pos = elapsedMs % totalMs;
+        x = margin + (pos / totalMs) * width;
+      }
+      playhead.setAttribute('x1', x);
+      playhead.setAttribute('x2', x);
+    }
+    requestAnimationFrame(updatePlayheadLoop);
+  }
+  function render() {
+    renderNoteTable();
+    renderRecommendations();
+    renderPulseDots();
+    renderDelayViz();
+    renderReverbViz();
+    renderRoomViz();
+    renderStereoViz();
+    updateURL();
+    saveState();
+  }
+
+  // ========== Time signature ==========
+  function setTimeSignature(num, den, skipRender) {
+    currentTS = [num, den];
+    document.querySelectorAll('.ts-btn').forEach(b => {
+      b.classList.toggle('active', +b.dataset.num === num && +b.dataset.den === den);
+    });
+    if (isPlaying) { stopMetronome(); startMetronome(); }
+    if (!skipRender) render();
+  }
+  function renderTSButtons() {
+    tsOptions.innerHTML = '';
+    TIME_SIGS.forEach(([n, d]) => {
+      const b = document.createElement('button');
+      b.className = 'ts-btn';
+      b.textContent = n + '/' + d;
+      b.dataset.num = n; b.dataset.den = d;
+      b.onclick = () => setTimeSignature(n, d);
+      tsOptions.appendChild(b);
+    });
+  }
+
+  // ========== Pulse dots ==========
+  function renderPulseDots() {
+    pulseDots.innerHTML = '';
+    const num = currentTS[0];
+    for (let i = 0; i < num; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' beat-one' : '');
+      pulseDots.appendChild(d);
+    }
+  }
+  function pulseDot(beatIndex) {
+    if (!isPlaying) return;
+    const dots = pulseDots.querySelectorAll('.dot');
+    dots.forEach(d => d.classList.remove('pulse'));
+    const dot = dots[beatIndex];
+    if (dot) {
+      dot.classList.add('pulse');
+      setTimeout(() => { if (dot) dot.classList.remove('pulse'); }, 110);
+    }
+  }
+
+  // ========== Metronome ==========
+  let audioCtx = null;
+  let isPlaying = false;
+  let nextNoteTime = 0;
+  let currentBeatIdx = 0;
+  let schedulerTimer = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return true;
+  }
+  function scheduleClick(beatIndex, time) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = beatIndex === 0 ? 1400 : 900;
+    osc.type = 'square';
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(beatIndex === 0 ? 0.25 : 0.15, time + 0.001);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(time); osc.stop(time + 0.05);
+    const delay = Math.max(0, (time - audioCtx.currentTime) * 1000);
+    setTimeout(() => pulseDot(beatIndex), delay);
+  }
+  function scheduler() {
+    const bpm = parseFloat(bpmInput.value) || 120;
+    const den = currentTS[1], num = currentTS[0];
+    const beatSec = (60 / bpm) * (4 / den);
+    while (nextNoteTime < audioCtx.currentTime + 0.1) {
+      scheduleClick(currentBeatIdx, nextNoteTime);
+      nextNoteTime += beatSec;
+      currentBeatIdx = (currentBeatIdx + 1) % num;
+    }
+  }
+  function startMetronome() {
+    if (!initAudio()) { showToast('AUDIO NOT SUPPORTED'); return; }
+    isPlaying = true;
+    currentBeatIdx = 0;
+    nextNoteTime = audioCtx.currentTime + 0.08;
+    schedulerTimer = setInterval(scheduler, 25);
+    metroBtn.textContent = '■ STOP';
+    metroBtn.classList.add('playing');
+    // Sync playhead: beat 1 will occur at nextNoteTime
+    playheadUsesAudio = true;
+    playheadRefTime = nextNoteTime;
+  }
+  function stopMetronome() {
+    isPlaying = false;
+    if (schedulerTimer) clearInterval(schedulerTimer);
+    schedulerTimer = null;
+    metroBtn.textContent = '▶ PLAY METRONOME';
+    metroBtn.classList.remove('playing');
+    pulseDots.querySelectorAll('.dot').forEach(d => d.classList.remove('pulse'));
+    // Hand playhead back to performance.now() and keep its current phase
+    const bpm = parseFloat(bpmInput.value) || 120;
+    const totalMs = barMs(bpm, currentTS) * 2;
+    const audioElapsed = audioCtx ? (audioCtx.currentTime - playheadRefTime) * 1000 : 0;
+    const phase = ((audioElapsed % totalMs) + totalMs) % totalMs;
+    playheadUsesAudio = false;
+    playheadRefTime = performance.now() / 1000 - (phase / 1000);
+  }
+  function toggleMetronome() { isPlaying ? stopMetronome() : startMetronome(); }
+
+  // ========== Tap tempo ==========
+  let tapTimes = [];
+  const TAP_TIMEOUT = 2000, MAX_TAPS = 8;
+  function tap() {
+    const now = performance.now();
+    if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > TAP_TIMEOUT) tapTimes = [];
+    tapTimes.push(now);
+    if (tapTimes.length > MAX_TAPS) tapTimes.shift();
+    tapBtn.classList.add('active');
+    setTimeout(() => tapBtn.classList.remove('active'), 100);
+    if (tapTimes.length >= 2) {
+      const intervals = [];
+      for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i - 1]);
+      const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+      const bpm = 60000 / avg;
+      if (bpm >= 1 && bpm <= 999) { bpmInput.value = bpm.toFixed(1); render(); }
+    }
+  }
+
+  // ========== URL + localStorage ==========
+  const STORAGE_KEY = 'tempo-sync-v3';
+
+  function updateURL() {
+    const params = new URLSearchParams();
+    params.set('bpm', bpmInput.value);
+    params.set('ts', currentTS.join('-'));
+    const newURL = location.pathname + '?' + params.toString();
+    try { history.replaceState(null, '', newURL); } catch (e) {}
+  }
+  function loadFromURL() {
+    const params = new URLSearchParams(location.search);
+    const bpm = params.get('bpm');
+    const ts = params.get('ts');
+    let found = false;
+    if (bpm) {
+      const n = parseFloat(bpm);
+      if (n >= 1 && n <= 999) { bpmInput.value = n; found = true; }
+    }
+    if (ts) {
+      const [n, d] = ts.split('-').map(Number);
+      if (TIME_SIGS.some(([nn, dd]) => nn === n && dd === d)) { currentTS = [n, d]; found = true; }
+    }
+    return found;
+  }
+  function saveState() {
+    try {
+      const state = {
+        bpm: bpmInput.value,
+        ts: currentTS,
+        delayVizType,
+        reverbPreDelayId,
+        reverbDecayId,
+        haasPosition,
+        stageDistance,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s.bpm) {
+        const n = parseFloat(s.bpm);
+        if (n >= 1 && n <= 999) bpmInput.value = n;
+      }
+      if (s.ts && Array.isArray(s.ts) && TIME_SIGS.some(([n, d]) => n === s.ts[0] && d === s.ts[1])) {
+        currentTS = s.ts;
+      }
+      if (s.delayVizType && DELAY_TYPES.some(d => d.id === s.delayVizType)) delayVizType = s.delayVizType;
+      if (s.reverbPreDelayId && PREDELAY_TYPES.some(p => p.id === s.reverbPreDelayId)) reverbPreDelayId = s.reverbPreDelayId;
+      if (s.reverbDecayId && DECAY_TYPES.some(d => d.id === s.reverbDecayId)) reverbDecayId = s.reverbDecayId;
+      if (typeof s.haasPosition === 'number' && s.haasPosition >= -32 && s.haasPosition <= 32) {
+        haasPosition = s.haasPosition;
+      }
+      if (typeof s.stageDistance === 'number' && s.stageDistance >= 0 && s.stageDistance <= 1) {
+        stageDistance = s.stageDistance;
+      }
+    } catch (e) {}
+  }
+  function shareURL() {
+    updateURL();
+    copyText(location.href, shareBtn, 'LINK COPIED');
+  }
+
+  // ========== Event bindings ==========
+  tapBtn.addEventListener('click', tap);
+  metroBtn.addEventListener('click', toggleMetronome);
+  shareBtn.addEventListener('click', shareURL);
+  previewDelayBtn.addEventListener('click', previewDelay);
+  previewReverbBtn.addEventListener('click', previewReverb);
+  previewStereoBtn.addEventListener('click', previewStereo);
+  previewRoomBtn.addEventListener('click', toggleStageTone);
+
+  roomDistanceSlider.addEventListener('input', () => {
+    stageDistance = (parseFloat(roomDistanceSlider.value) || 0) / 100;
+    roomDistanceValue.textContent = Math.round(stageDistance * 100) + '%';
+    renderRoomViz();
+    // Real-time filter update if the tone is currently playing
+    if (stageToneActive && stageChain && audioCtx) {
+      const t = audioCtx.currentTime;
+      const cutoff = stageCutoffHz(stageDistance);
+      stageChain.filter.frequency.setTargetAtTime(cutoff, t, 0.015);
+      stageChain.post.gain.setTargetAtTime(1 + stageDistance * 0.6, t, 0.015);
+    }
+    saveState();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && document.activeElement !== bpmInput) { e.preventDefault(); tap(); }
+  });
+  resetBtn.addEventListener('click', () => {
+    if (isPlaying) stopMetronome();
+    if (stageToneActive) stopStageTone();
+    bpmInput.value = 120;
+    tapTimes = [];
+    setTimeSignature(4, 4);
+  });
+  bpmInput.addEventListener('input', render);
+
+  haasSlider.addEventListener('input', () => {
+    haasPosition = parseFloat(haasSlider.value) || 0;
+    haasValue.textContent = haasPosition.toFixed(1) + ' ms';
+    renderStereoViz();
+    saveState();
+  });
+
+  // ========== Init ==========
+  // Load order: localStorage first (provides baseline), then URL overrides (share-link use case)
+  loadState();
+  const urlFound = loadFromURL();
+  haasSlider.value = haasPosition;
+  haasValue.textContent = haasPosition.toFixed(1) + ' ms';
+  roomDistanceSlider.value = Math.round(stageDistance * 100);
+  roomDistanceValue.textContent = Math.round(stageDistance * 100) + '%';
+
+  renderTSButtons();
+  setTimeSignature(currentTS[0], currentTS[1], true);
+  renderStereo();
+
+  // Chip pickers
+  renderChipPicker(delayTypePicker, DELAY_TYPES, () => delayVizType, (id) => {
+    delayVizType = id;
+    renderDelayViz();
+    saveState();
+  });
+  renderChipPicker(predelayPicker, PREDELAY_TYPES, () => reverbPreDelayId, (id) => {
+    reverbPreDelayId = id;
+    renderReverbViz();
+    saveState();
+  });
+  renderChipPicker(decayPicker, DECAY_TYPES, () => reverbDecayId, (id) => {
+    reverbDecayId = id;
+    renderReverbViz();
+    saveState();
+  });
+
+  render();
+  requestAnimationFrame(updatePlayheadLoop);
+</script>
+
+</body>
+</html>
